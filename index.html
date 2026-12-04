@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080D19">
+  <meta name="description" content="ScamShield demonstrates automatic suspicious-link interception and clear security alerts.">
+  <title>ScamShield — Smart Digital Protection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" data-page="dashboard" aria-label="ScamShield home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 26 7v7.8c0 6.3-4.1 11.6-10 13.7-5.9-2.1-10-7.4-10-13.7V7l10-3.5Z" stroke="currentColor" stroke-width="2"/><path d="m11.4 15.8 3 3 6.4-6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>scamshield</strong><small>SMART DIGITAL PROTECTION</small></span>
+      </a>
+      <button class="sidebar-collapse" id="collapse-sidebar" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-group">
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="primary-nav">
+          <a class="nav-link active" href="#dashboard" data-page="dashboard"><span class="nav-icon" data-icon="grid"></span><span>Protection dashboard</span></a>
+          <a class="nav-link" href="#alerts" data-page="alerts"><span class="nav-icon" data-icon="bell"></span><span>Threat alerts</span><span class="nav-count" id="alert-count">0</span></a>
+        </nav>
+      </div>
+      <div class="nav-group nav-group-spaced">
+        <p class="nav-label">YOUR SECURITY</p>
+        <nav class="primary-nav">
+          <a class="nav-link" href="#history" data-page="history"><span class="nav-icon" data-icon="clock"></span><span>Detection history</span></a>
+          <a class="nav-link" href="#blocked" data-page="blocked"><span class="nav-icon" data-icon="shield"></span><span>Blocked links</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-promo">
+          <span class="promo-icon"><span class="nav-icon" data-icon="spark"></span></span>
+          <strong>Pause before opening</strong>
+          <p>Check the warning and follow its safety steps before you continue.</p>
+          <button type="button" class="text-button" data-page="alerts">View threat alerts <span aria-hidden="true">→</span></button>
+        </div>
+        <nav class="primary-nav bottom-nav">
+          <a class="nav-link" href="#settings" data-page="settings"><span class="nav-icon" data-icon="settings"></span><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-footnote"><span class="online-dot" id="protection-indicator"></span><span id="sidebar-status">Protection active</span></div>
+      </div>
+    </aside>
+
+    <div class="mobile-scrim" id="mobile-scrim"></div>
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation"><span class="nav-icon" data-icon="menu"></span></button>
+          <div class="breadcrumb"><span>Protection</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Dashboard</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <label class="global-search">
+            <span class="nav-icon" data-icon="search"></span>
+            <input id="global-search" type="search" placeholder="Search protection..." aria-label="Search protection pages">
+            <kbd>Ctrl K</kbd>
+          </label>
+          <button class="icon-button notification-button" id="notifications-button" type="button" aria-label="Notifications">
+            <span class="nav-icon" data-icon="bell"></span><span class="notification-dot"></span>
+          </button>
+          <button class="topbar-avatar" type="button" data-page="settings" aria-label="Open protection settings">SS</button>
+        </div>
+      </header>
+      <main class="page-content" id="page-content" tabindex="-1"></main>
+      <footer class="app-footer"><span>ScamShield is a digital safety companion.</span><span>Prototype · System-wide SMS/email protection needs Android integration</span></footer>
+    </div>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="icon-button modal-close" type="button" data-modal-close aria-label="Close dialog"><span class="nav-icon" data-icon="close"></span></button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
