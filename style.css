@@ -1340,3 +1340,6 @@ h1, h2, h3, .brand-copy strong { font-family: "Manrope", sans-serif; }
 @media (max-width: 560px) {
   :root[data-theme] .protection-orbit { opacity: .35 !important; }
 }
+:root[data-theme="dark"] #collapse-sidebar svg,
+:root[data-theme="dark"] #collapse-sidebar svg * { color: #FFFFFF !important; }
+:root[data-theme="dark"] #collapse-sidebar svg path { stroke: #FFFFFF !important; }
