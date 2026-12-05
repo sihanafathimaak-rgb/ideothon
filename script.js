@@ -38,12 +38,14 @@
     history: "Detection history",
     blocked: "Blocked links",
     settings: "Security settings",
+    profile: "Your profile",
   };
   const defaults = {
     protectionActive: true,
     alertNotifications: true,
     compactSidebar: false,
-    warningLanguage: "en"
+    warningLanguage: "en",
+    theme: "dark"
   };
   const warningLanguages = [
     { code: "en", label: "English", htmlLang: "en" },
@@ -232,6 +234,9 @@
     const settings = Object.assign({}, defaults, saved && typeof saved === "object" ? saved : {});
     if (!warningLanguages.some(function (language) { return language.code === settings.warningLanguage; })) {
       settings.warningLanguage = "en";
+    }
+    if (settings.theme !== "light" && settings.theme !== "dark") {
+      settings.theme = "dark";
     }
     return settings;
   }
@@ -535,13 +540,28 @@
   function renderSettings() {
     const settings = getSettings();
     return heading("PROTECTION PREFERENCES", "Security settings", "Control link protection and the activity saved on this device.") +
-      '<div class="settings-layout"><div><section class="settings-section"><h2>Automatic protection</h2><p>These controls affect link checks in the protection preview.</p>' +
+      '<div class="settings-layout"><div><section class="settings-section"><h2>Appearance</h2><p>Choose the ScamShield theme that feels right for you.</p>' +
+      themePreferenceRow(settings.theme) +
+      '</section><section class="settings-section"><h2>Automatic protection</h2><p>These controls affect link checks in the protection preview.</p>' +
       settingRow("protectionActive", "Automatic protection", "Stop suspicious sample links before navigation.", settings.protectionActive) +
       settingRow("alertNotifications", "Threat alert notifications", "Show a confirmation when a link is intercepted or blocked.", settings.alertNotifications) +
       settingRow("compactSidebar", "Compact sidebar", "Use a narrower navigation rail on larger screens.", settings.compactSidebar) +
       languagePreferenceRow(settings.warningLanguage) +
       '</section><section class="settings-section"><h2>Local activity</h2><p>Detection history and blocked links are stored on this device.</p><div class="setting-row"><div class="setting-copy"><strong>Clear detection history</strong><span>Remove saved alerts and blocked-link records from this device.</span></div><button class="button button-subtle" type="button" data-action="clear-history">Clear history</button></div></section></div>' +
       '<aside class="settings-section settings-callout"><span class="metric-icon cyan">' + icon("info") + '</span><h2>Prototype limits</h2><p>This prototype checks only the sample links on the dashboard. It cannot monitor your SMS, email, or messaging apps. Device-wide link protection needs a native Android app and appropriate permissions.</p><p>Checks use simple local rules, not live threat data. A result cannot guarantee that a website is safe.</p></aside></div>';
+  }
+
+  function renderProfile() {
+    const settings = getSettings();
+    const language = warningLanguages.find(function (item) { return item.code === settings.warningLanguage; }) || warningLanguages[0];
+    return heading("ACCOUNT", "Your profile", "A simple overview of this local ScamShield profile.") +
+      '<section class="profile-card"><div class="profile-avatar">SS</div><div><span class="eyebrow">LOCAL PROFILE</span><h2>ScamShield</h2><p>No account or email is connected. Your preferences stay on this device.</p></div><span class="status-pill ' + (settings.protectionActive ? "safe" : "suspicious") + '">' + (settings.protectionActive ? "Protection active" : "Protection paused") + "</span></section>" +
+      '<section class="profile-meta" aria-label="Profile details">' +
+      '<article class="profile-field"><span>Profile type</span><strong>Local prototype</strong></article>' +
+      '<article class="profile-field"><span>Activity storage</span><strong>This device only</strong></article>' +
+      '<article class="profile-field"><span>Warning language</span><strong>' + escapeHtml(language.label) + "</strong></article>" +
+      '<article class="profile-field"><span>Protection</span><strong>' + (settings.protectionActive ? "Active" : "Paused") + "</strong></article>" +
+      '</section><section class="settings-section profile-settings"><h2>Protection preferences</h2><p>Change your alert, language, and protection options from Settings.</p><a class="button button-primary" href="#settings" data-page="settings">' + icon("settings") + "Open settings</a></section>";
   }
 
   function settingRow(key, title, description, checked) {
@@ -552,12 +572,17 @@
     return '<div class="setting-row"><div class="setting-copy"><strong>Warning language</strong><span>Choose from five simple-language options.</span></div><select class="language-select" data-warning-language aria-label="Warning language">' + languageOptionsMarkup(selected) + "</select></div>";
   }
 
+  function themePreferenceRow(selected) {
+    return '<div class="setting-row theme-setting-row"><div class="setting-copy"><strong>Color theme</strong><span>Choose Pearl White or Midnight Indigo.</span></div><select class="language-select theme-select" data-theme-select aria-label="Color theme"><option value="light"' + (selected === "light" ? " selected" : "") + '>Light · Pearl White</option><option value="dark"' + (selected === "dark" ? " selected" : "") + '>Dark · Midnight Indigo</option></select></div>';
+  }
+
   function emptyState(iconName, title, description, page, label) {
     return '<div class="empty-state"><span class="empty-icon">' + icon(iconName) + "</span><h2>" + title + "</h2><p>" + description + '</p><a class="button button-primary" href="#' + page + '" data-page="' + page + '">' + icon("arrow") + label + "</a></div>";
   }
 
   function renderPage(page) {
     document.body.classList.toggle("warning-mode", page === "warning" || page === "interception");
+    document.documentElement.dataset.theme = getSettings().theme;
     updateNavigation(page);
     const language = warningLanguages.find(function (item) { return item.code === getWarningLanguage(); });
     document.documentElement.lang = (page === "warning" || page === "interception") && language ? language.htmlLang : "en";
@@ -568,7 +593,8 @@
       warning: renderWarning,
       history: renderHistory,
       blocked: renderBlocked,
-      settings: renderSettings
+      settings: renderSettings,
+      profile: renderProfile
     };
     pageContent.innerHTML = (renderers[page] || renderDashboard)();
     pageContent.focus({ preventScroll: true });
@@ -713,6 +739,19 @@
     }
   });
   document.addEventListener("change", function (event) {
+    if (event.target.matches("[data-theme-select]")) {
+      const theme = event.target.value;
+      if (theme !== "light" && theme !== "dark") return;
+      const settings = getSettings();
+      settings.theme = theme;
+      if (writeStorage(settingsKey, settings)) {
+        document.documentElement.dataset.theme = theme;
+        showToast(theme === "light" ? "Pearl White theme enabled." : "Midnight Indigo theme enabled.");
+      } else {
+        event.target.value = getSettings().theme;
+      }
+      return;
+    }
     if (!event.target.matches("[data-warning-language]")) return;
     const language = event.target.value;
     if (!warningLanguages.some(function (item) { return item.code === language; })) return;
@@ -750,6 +789,7 @@
       query.includes("history") ? "history" :
       query.includes("alert") || query.includes("threat") ? "alerts" :
       query.includes("safety") || query.includes("safe") ? "dashboard" :
+      query.includes("profile") || query.includes("account") ? "profile" :
       query.includes("setting") || query.includes("protection") ? "settings" : "dashboard";
     setPage(page);
     event.target.value = "";
